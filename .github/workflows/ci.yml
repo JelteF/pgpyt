@@ -23,9 +23,12 @@ jobs:
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y postgresql-${{ matrix.postgres }}
-      - name: Build both packages
-        run: uv build --out-dir dist libpq && uv build --out-dir dist pgpyt
-      - name: Install the built wheels
+      # Tests the built wheel rather than the source tree, so files missing
+      # from the package show up here. The src/ layout keeps pytest from
+      # importing the source copies instead.
+      - name: Build
+        run: uv build --out-dir dist
+      - name: Install the built wheel
         run: uv venv && uv pip install dist/*.whl
       - name: Run smoke tests
         env:

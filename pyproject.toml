@@ -1,5 +1,43 @@
-# Only configures pytest for this repo's smoke tests; the packages themselves
-# are in libpq/ and pgpyt/.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pgpyt"
+version = "0.0.1"
+description = "pytest framework for testing PostgreSQL and PostgreSQL extensions (unofficial)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+    # Pluggy 1.0 (the oldest that pytest 7.2 allows) is why the hook wrappers
+    # are old-style ones.
+    "pytest >= 7.2",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Framework :: Pytest",
+    "Topic :: Database",
+    "Topic :: Software Development :: Testing",
+]
+
+# Deliberately no pytest11 entry point: importing the package clears PG*
+# environment variables and changes the locale, which would happen in every
+# pytest run in the environment if it auto-loaded. Projects opt in with
+# "-p pgpyt.fixtures" instead.
+
+[project.urls]
+Source = "https://github.com/JelteF/pgpyt"
+
+[tool.hatch.build.targets.wheel]
+# The libpq bindings ship in the same distribution, still imported as
+# "libpq": PyPI doesn't allow a project with that name.
+packages = ["src/pgpyt", "src/libpq"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "GUIDE.txt", "LICENSE", "README.md"]
+
+# For this repo's smoke tests.
 [tool.pytest.ini_options]
 minversion = "7.2"
 testpaths = ["tests"]

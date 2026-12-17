@@ -7,25 +7,23 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-26.04
-    # Both projects need a trusted publisher on PyPI naming this repository,
-    # this workflow file and this environment. For a project that doesn't exist
-    # yet, add it as a "pending publisher" under your PyPI account.
+    # The project needs a trusted publisher on PyPI naming this repository,
+    # this workflow file and this environment. Before the first release, add it
+    # as a "pending publisher" under your PyPI account.
     environment: pypi
     permissions:
       id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - name: Check the tag matches both package versions
+      - name: Check the tag matches the package version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          for pkg in libpq pgpyt; do
-            version=$(grep -m1 '^version = ' $pkg/pyproject.toml | cut -d'"' -f2)
-            if [ "$version" != "$tag" ]; then
-              echo "$pkg is at $version, but the tag is $tag"
-              exit 1
-            fi
-          done
+          version=$(grep -m1 '^version = ' pyproject.toml | cut -d'"' -f2)
+          if [ "$version" != "$tag" ]; then
+            echo "pyproject.toml is at $version, but the tag is $tag"
+            exit 1
+          fi
       - name: Build
-        run: uv build --out-dir dist libpq && uv build --out-dir dist pgpyt
+        run: uv build --out-dir dist
       - uses: pypa/gh-action-pypi-publish@release/v1

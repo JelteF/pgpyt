@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 Copies the libpq bindings and the pgpyt pytest framework out of a PostgreSQL
-checkout into this repository's two packages.
+checkout into src/ of this repository.
 
-The PostgreSQL tree is the source of truth: never edit the files under
-libpq/src/ or pgpyt/src/ by hand, change them in the tree and re-sync.
+The PostgreSQL tree is the source of truth: never edit the files under src/
+or GUIDE.txt by hand, change them in the tree and re-sync.
 
 Files are read from a git ref rather than the working tree, so that
 uncommitted experiments in the checkout don't end up in a release, and so
@@ -35,7 +35,7 @@ def git(checkout: pathlib.Path, *args: str) -> str:
 
 
 def sync_package(checkout: pathlib.Path, commit: str, pkg: str) -> None:
-    dest = REPO / pkg / "src" / pkg
+    dest = REPO / "src" / pkg
     # Start from scratch, so files deleted in the tree disappear here too.
     if dest.exists():
         shutil.rmtree(dest)
@@ -59,13 +59,13 @@ def main() -> None:
 
     for pkg in PACKAGES:
         sync_package(args.checkout, commit, pkg)
-        (REPO / pkg / "LICENSE").write_text(license_text)
+    (REPO / "LICENSE").write_text(license_text)
 
     # Copied whole rather than adapted, so the tree stays the only place the
-    # documentation is written; pgpyt/README.md points out which sections
-    # are specific to the PostgreSQL tree.
+    # documentation is written; README.md points out which sections are
+    # specific to the PostgreSQL tree.
     guide = git(args.checkout, "show", f"{commit}:{TREE_DIR}/README")
-    (REPO / "pgpyt" / "GUIDE.txt").write_text(guide)
+    (REPO / "GUIDE.txt").write_text(guide)
 
     (REPO / "SYNCED_FROM").write_text(f"{commit}\n")
     print(f"synced from {commit}")
