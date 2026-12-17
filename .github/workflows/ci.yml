@@ -15,8 +15,8 @@ jobs:
         postgres: ["17", "18"]
         python: ["3.9", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python }}
       - name: Install PostgreSQL ${{ matrix.postgres }}
