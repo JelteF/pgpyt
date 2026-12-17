@@ -46,6 +46,13 @@ def test_two_servers(create_pg):
 
 Main fixtures: `pg`, `conn`, `connect`, `create_pg`, `create_pg_module`.
 
+## Documentation
+
+The full guide is [GUIDE.txt](https://github.com/JelteF/pgpyt/blob/main/pgpyt/GUIDE.txt),
+which is the README of the framework in the PostgreSQL tree. Its "Running the
+tests" and "Directory structure" sections are about running tests inside
+PostgreSQL itself. The rest, from "Writing tests" onwards, applies here too.
+
 ## Versions
 
 The framework is developed against PostgreSQL's master branch. It may use

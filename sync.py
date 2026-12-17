@@ -61,6 +61,12 @@ def main() -> None:
         sync_package(args.checkout, commit, pkg)
         (REPO / pkg / "LICENSE").write_text(license_text)
 
+    # Copied whole rather than adapted, so the tree stays the only place the
+    # documentation is written; pgpyt/README.md points out which sections
+    # are specific to the PostgreSQL tree.
+    guide = git(args.checkout, "show", f"{commit}:{TREE_DIR}/README")
+    (REPO / "pgpyt" / "GUIDE.txt").write_text(guide)
+
     (REPO / "SYNCED_FROM").write_text(f"{commit}\n")
     print(f"synced from {commit}")
 
