@@ -1,0 +1,7 @@
+# Only configures pytest for this repo's smoke tests; the packages themselves
+# are in libpq/ and pgpyt/.
+[tool.pytest.ini_options]
+minversion = "7.2"
+testpaths = ["tests"]
+addopts = ["-p", "pgpyt.fixtures", "--tb=short"]
+filterwarnings = ["error::libpq.PostgresWarning"]

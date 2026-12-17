@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # libpq from 16 and older lacks PQclosePortal/PQclosePrepared, which
+        # the bindings currently declare unconditionally.
+        postgres: ["17", "18"]
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install PostgreSQL ${{ matrix.postgres }}
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-${{ matrix.postgres }}
+      - name: Build both packages
+        run: uv build --out-dir dist libpq && uv build --out-dir dist pgpyt
+      - name: Install the built wheels
+        run: uv venv && uv pip install dist/*.whl
+      - name: Run smoke tests
+        env:
+          PG_CONFIG: /usr/lib/postgresql/${{ matrix.postgres }}/bin/pg_config
+        run: .venv/bin/pytest
